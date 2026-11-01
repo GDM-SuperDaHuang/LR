@@ -4,6 +4,7 @@
 #include "Pawn/LrPawnBase.h"
 
 #include "MotionWarpingComponent.h"
+#include "MotionWarpingMoverAdapter.h"
 #include "NiagaraComponent.h"
 #include "TimerManager.h"
 #include "ASC/LrASC.h"
@@ -104,8 +105,6 @@ ALrPawnBase::ALrPawnBase()
 
 	FlyLoopSoundComponent = CreateDefaultSubobject<UAudioComponent>(TEXT("LrFlyLoopSoundComponent"));
 	FlyLoopSoundComponent->SetupAttachment(LrSkeletalMeshComponent);
-
-
 }
 
 
@@ -278,7 +277,11 @@ void ALrPawnBase::BeginPlay()
 	// 通常空中模式会在落地时自动切换到行走模式
 	// Устанавливаем стартовый режим
 	LrMoverComponent->QueueNextMode(LrAllModes::Air);
-
+	
+	if (UMotionWarpingMoverAdapter* Adapter = LrMotionWarpingComponent->CreateOwnerAdapter<UMotionWarpingMoverAdapter>())
+	{
+		Adapter->SetMoverComp(LrMoverComponent);
+	}
 	// 修复：子类构造函数替换 RootComponent 后，SelectionRing 的 Attach 会失效，需要重新 Attach
 	// if (SelectionRing && SelectionRing->GetAttachParent() != RootComponent)
 	// {
@@ -301,7 +304,7 @@ void ALrPawnBase::ProduceInput_Implementation(int32 SimTimeMs, FMoverInputCmdCon
 	CheckFloorPhysics(FrictionMult);
 
 	// 根据摩擦力调整输入强度 
- 	FVector EffectiveInput = CachedMoveInput;
+	FVector EffectiveInput = CachedMoveInput;
 	if (FrictionMult < 0.5f)
 	{
 		EffectiveInput *= 0.2f;

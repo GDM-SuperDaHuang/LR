@@ -6,6 +6,7 @@
 #include "GameFramework/GameModeBase.h"
 #include "LrGameModeBase.generated.h"
 
+class ULrInteractionAnimationDA;
 class ULrLeveSequenceDA;
 class ULrCorpseConfigDA;
 class ULrExcelConfig;
@@ -34,6 +35,9 @@ public:
 
 	UPROPERTY(EditDefaultsOnly, Category = "Character Class Defaults")
 	TObjectPtr<ULrLeveSequenceDA> LrLeveSequenceDA;
+
+	UPROPERTY(EditDefaultsOnly, Category = "Character Class Defaults")
+	TObjectPtr<ULrInteractionAnimationDA> InteractionAnimationDA;
 
 	
 };
