@@ -42,10 +42,25 @@ enum class EGAInputID : uint8
 	Fly = 5,
 	Climb = 6,
 	ClimbInsect = 7,
- 
+	Throw = 8,
+
 	Switch = 99, //切换武器操作
 	Lightning = 100,
 };
+
+namespace LrBehavior
+{
+	
+	static constexpr int32 Jumping = 1;//是否跳跃
+	static constexpr const int32 Blink = 2;//是否冲刺
+	static constexpr const int32 Crouching = 4;//是否蹲下
+	static constexpr const int32 Falling = 8;//是否掉落
+	static constexpr const int32 PlayRootAM = 8;//播放位移的蒙太奇
+
+	
+};
+
+
 
 namespace LrInputID
 {

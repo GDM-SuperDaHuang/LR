@@ -39,6 +39,9 @@ struct FLrAnimMovementData
 	bool bIsFalling = false; //是否掉落
 
 	UPROPERTY(BlueprintReadOnly)
+	int32 bBehavior = 0; //行为，0:啥也不干，1:跳跃,2:冲刺,4:蹲下,8:掉落 16:播放位移的蒙太奇
+
+	UPROPERTY(BlueprintReadOnly)
 	int32 Status = 0; //状态，1:触电
 
 	UPROPERTY(BlueprintReadOnly)
@@ -67,7 +70,7 @@ public:
 
 	UPROPERTY(BlueprintReadOnly, Category="Animation")
 	FLrAnimMovementData MovementData;
-	
+
 	FLrAnimMovementData& GetMovementData()
 	{
 		return MovementData;

@@ -205,6 +205,8 @@ void ALrPawnBase::HandleMoverFinalized(const FMoverSyncState& SyncState, const F
 	if (LrMoverComponent->bJumpInitiated != LrAnimationComponent->MovementData.bIsJumping)
 	{
 		LrAnimationComponent->MovementData.bIsJumping = LrMoverComponent->bJumpInitiated;
+		LrAnimationComponent->MovementData.bBehavior = LrMoverComponent->bJumpInitiated;
+
 		LrAnimationComponent->OnMovementDataChanged.ExecuteIfBound(LrAnimationComponent->MovementData);
 		// UE_LOG(LogTemp, Warning, TEXT("HandleMoverFinalized bJumpInitiated "));
 	}
