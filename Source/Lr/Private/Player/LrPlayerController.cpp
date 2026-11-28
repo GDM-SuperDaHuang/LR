@@ -5,6 +5,7 @@
 
 #include "EngineUtils.h"
 #include "EnhancedInputSubsystems.h"
+#include "NiagaraScript.h"
 #include "TimerManager.h"
 #include "ASC/LrASC.h"
 #include "Engine/LocalPlayer.h"
@@ -260,7 +261,9 @@ void ALrPlayerController::Fly() const
 	if (ALrPawnBase* ControlledPawn = GetPawn<ALrPawnBase>())
 	{
 		ControlledPawn->LrMoverComponent->QueueNextMode(LrAllModes::Fly);
-		ControlledPawn->LrMoverComponent->bFly = !ControlledPawn->LrMoverComponent->bFly;
+		// 飞行切换
+		ControlledPawn->LrMoverComponent->Behavior ^= ControlledPawn->LrMoverComponent->Behavior;
+		// ControlledPawn->LrMoverComponent->bFly = !ControlledPawn->LrMoverComponent->bFly;
 	}
 }
 

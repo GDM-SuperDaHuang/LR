@@ -4,6 +4,7 @@
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
 #include "MoverComponent.h"
+#include "Lr/Lr.h"
 #include "Mover/FLrMoverInputCmd.h"
 #include "Mover/LrAllModes.h"
 #include "Mover/LrMoverComponent.h"
@@ -22,7 +23,8 @@ void ULrInsectClimbMovementMode::Activate(const FMoverEventContext& Context, FNa
 	{
 		CacheMoverComponent = Cast<ULrMoverComponent>(GetMoverComponent());
 	}
-	CacheMoverComponent->bFly = false;
+	// CacheMoverComponent->bFly = false;
+	CacheMoverComponent->Behavior&= ~LrBehavior::Fly;
 	USceneComponent* UpdatedComp = GetMoverComponent()->GetUpdatedComponent();
 	if (!UpdatedComp) return;
 

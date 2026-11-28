@@ -4,6 +4,7 @@
 #include "Mover/Walk/LrWalkMovementMode.h"
 
 #include "Kismet/KismetSystemLibrary.h"
+#include "Lr/Lr.h"
 #include "MoveLibrary/FloorQueryUtils.h"
 #include "MoveLibrary/MovementUtils.h"
 #include "Mover/FLrMoverInputCmd.h"
@@ -115,11 +116,13 @@ void ULrWalkMovementMode::GenerateMove_Implementation(const FMoverSimContext& Si
 	//----------------------------------------------------
 	// Jump 处理
 	//----------------------------------------------------
-	CacheMoverComponent->bJumpInitiated = false;
+	// CacheMoverComponent->bJumpInitiated = false;
+	CacheMoverComponent->Behavior &= ~LrBehavior::Jumping;//移除
 	if (Inputs && Inputs->bIsJumpPressed)
 	{
 		Velocity.Z = CacheMoverComponent->RealisticSettings->JumpImpulseForce;
-		CacheMoverComponent->bJumpInitiated = true;
+		// CacheMoverComponent->bJumpInitiated = true;
+		CacheMoverComponent->Behavior |= LrBehavior::Jumping;//添加
 	}
 	else
 	{

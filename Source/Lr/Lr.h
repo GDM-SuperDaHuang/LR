@@ -55,7 +55,10 @@ namespace LrBehavior
 	static constexpr const int32 Blink = 2;//是否冲刺
 	static constexpr const int32 Crouching = 4;//是否蹲下
 	static constexpr const int32 Falling = 8;//是否掉落
-	static constexpr const int32 PlayRootAM = 8;//播放位移的蒙太奇
+	static constexpr const int32 Fly = 16;//飞
+	static constexpr const int32 PlayRootAM = 32;//播放位移的蒙太奇
+
+	
 
 	
 };

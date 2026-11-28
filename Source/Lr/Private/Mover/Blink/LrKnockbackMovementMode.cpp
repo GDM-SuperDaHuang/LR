@@ -3,6 +3,7 @@
 
 #include "Mover/Blink/LrKnockbackMovementMode.h"
 
+#include "Lr/Lr.h"
 #include "MoveLibrary/FloorQueryUtils.h"
 #include "Mover/LrAllModes.h"
 #include "Mover/LrMoverComponent.h"
@@ -13,7 +14,8 @@ void ULrKnockbackMovementMode::Activate(const FMoverEventContext& Context, FName
 	ElapsedTime = 0.f;
 	ULrMoverComponent* Mover = Cast<ULrMoverComponent>(GetMoverComponent());
 	if (!Mover) return;
-	Mover->bFly = false;
+	// Mover->bFly = false;
+	Mover->Behavior&= ~LrBehavior::Fly;
 	// 从外部输入缓存（关键点）
 	if (const FPendingLaunchData* Data = Mover->GetPendingLaunchData())
 	{

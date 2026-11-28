@@ -3,6 +3,7 @@
 
 #include "Mover/Blink/LrBlinkMovementMode.h"
 
+#include "Lr/Lr.h"
 #include "MoveLibrary/FloorQueryUtils.h"
 #include "Mover/LrMoverComponent.h"
 #include "Mover/LrAllModes.h"
@@ -15,7 +16,9 @@ void ULrBlinkMovementMode::Activate(const FMoverEventContext& Context, FName Pre
 	ULrMoverComponent* Mover = Cast<ULrMoverComponent>(GetMoverComponent());
 
 	if (!Mover) return;
-	Mover->bFly = false;
+	//移除飞行
+	// Mover->bFly = false;
+	Mover->Behavior&= ~LrBehavior::Fly;
 	const FMoverSyncState& SyncState = Mover->GetSyncState();
 	const FMoverDefaultSyncState* DefaultSync = SyncState.SyncStateCollection.FindDataByType<FMoverDefaultSyncState>();
 

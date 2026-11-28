@@ -7,6 +7,7 @@
 #include "Component/LrAnimationComponent.h"
 #include "Components/AudioComponent.h"
 #include "GameFramework/Pawn.h"
+#include "Lr/Lr.h"
 #include "Pawn/LrPawnBase.h"
 
 void ULrAnimInstance::NativeInitializeAnimation()
@@ -40,7 +41,7 @@ void ULrAnimInstance::OnMovementDataUpdated(const FLrAnimMovementData& NewData)
 	{
 		Montage_Stop(0.1f);
 	}
-	if (MovementData.bIsFly) //播放声音
+	if ((MovementData.Behavior & LrBehavior::Fly) != 0) //播放声音
 	{
 		// 如果已经在播放，则不重复播放
 		if (AnimationComponent->CachedPawn->FlyLoopSoundComponent->IsPlaying())

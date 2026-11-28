@@ -202,10 +202,11 @@ void ALrPawnBase::HandleMoverFinalized(const FMoverSyncState& SyncState, const F
 		LrAnimationComponent->OnMovementDataChanged.ExecuteIfBound(LrAnimationComponent->MovementData);
 		// UE_LOG(LogTemp, Warning, TEXT("HandleMoverFinalized 回退到起步 = %f"), NewSpeed);
 	}
-	if (LrMoverComponent->bJumpInitiated != LrAnimationComponent->MovementData.bIsJumping)
+	// if (LrMoverComponent->bJumpInitiated != LrAnimationComponent->MovementData.bIsJumping)
+	if ((LrMoverComponent->Behavior & LrBehavior::Jumping)!= 0)
 	{
-		LrAnimationComponent->MovementData.bIsJumping = LrMoverComponent->bJumpInitiated;
-		LrAnimationComponent->MovementData.bBehavior = LrMoverComponent->bJumpInitiated;
+		// LrAnimationComponent->MovementData.bIsJumping = LrMoverComponent->bJumpInitiated;
+		LrAnimationComponent->MovementData.Behavior |= LrBehavior::Jumping;//添加
 
 		LrAnimationComponent->OnMovementDataChanged.ExecuteIfBound(LrAnimationComponent->MovementData);
 		// UE_LOG(LogTemp, Warning, TEXT("HandleMoverFinalized bJumpInitiated "));
@@ -214,18 +215,26 @@ void ALrPawnBase::HandleMoverFinalized(const FMoverSyncState& SyncState, const F
 
 void ALrPawnBase::HandleOnMovementModeChanged(const FName& PreviousMovementModeName, const FName& NewMovementModeName)
 {
-	LrAnimationComponent->MovementData.bIsBlink = false;
-	LrAnimationComponent->MovementData.bIsFalling = false;
-	LrAnimationComponent->MovementData.bIsFly = false;
+
+	LrAnimationComponent->MovementData.Behavior &= LrBehavior::Blink;
+	LrAnimationComponent->MovementData.Behavior &= LrBehavior::Falling;
+	LrAnimationComponent->MovementData.Behavior &= LrBehavior::Fly;
+	
+	// LrAnimationComponent->MovementData.bIsBlink = false;
+	// LrAnimationComponent->MovementData.bIsFalling = false;
+	// LrAnimationComponent->MovementData.bIsFly = false;
 	if (NewMovementModeName == LrAllModes::Blink) //在闪现
 	{
-		LrAnimationComponent->MovementData.bIsBlink = true;
+		// LrAnimationComponent->MovementData.bIsBlink = true;
+		LrAnimationComponent->MovementData.Behavior |= LrBehavior::Blink;
 		LrAnimationComponent->OnMovementDataChanged.ExecuteIfBound(LrAnimationComponent->MovementData);
 		// UE_LOG(LogTemp, Warning, TEXT("HandleOnMovementModeChanged Blink "));
 	}
 	else if (NewMovementModeName == LrAllModes::Air) //在空中
 	{
-		LrAnimationComponent->MovementData.bIsFalling = true;
+		// LrAnimationComponent->MovementData.bIsFalling = true;
+		LrAnimationComponent->MovementData.Behavior |= LrBehavior::Falling;
+
 		LrAnimationComponent->OnMovementDataChanged.ExecuteIfBound(LrAnimationComponent->MovementData);
 		// UE_LOG(LogTemp, Warning, TEXT("HandleOnMovementModeChanged Air "));
 	}
@@ -236,7 +245,9 @@ void ALrPawnBase::HandleOnMovementModeChanged(const FName& PreviousMovementModeN
 	}
 	else if (NewMovementModeName == LrAllModes::Fly)
 	{
-		LrAnimationComponent->MovementData.bIsFly = true;
+		// LrAnimationComponent->MovementData.bIsFly = true;
+		LrAnimationComponent->MovementData.Behavior |= LrBehavior::Fly;
+
 		LrAnimationComponent->OnMovementDataChanged.ExecuteIfBound(LrAnimationComponent->MovementData);
 	}
 }

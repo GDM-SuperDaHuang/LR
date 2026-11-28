@@ -35,6 +35,8 @@ public:
 
 	bool bJumpInitiated = false;
 
+	int32 Behavior = 0;
+
 	UPROPERTY()
 	bool bFly = false;
 

@@ -3,6 +3,7 @@
 
 #include "Mover/Fly/LrFlyMovementMode.h"
 
+#include "Lr/Lr.h"
 #include "Mover/FLrMoverInputCmd.h"
 #include "Mover/LrAllModes.h"
 #include "Mover/LrMoverComponent.h"
@@ -217,7 +218,7 @@ void ULrFlyMovementMode::SimulationTick_Implementation(const FSimulationTickPara
 	//--------------------------------------------------
 	// Exit Fly
 	//--------------------------------------------------
-	if (IsPlayer && !CacheMoverComponent->bFly)
+	if (IsPlayer && (CacheMoverComponent->Behavior & LrBehavior::Fly) == 0)
 	{
 		OutputState.MovementEndState.NextModeName = LrAllModes::Air;
 	}
