@@ -4,6 +4,7 @@
 #include "Mover/Fly/LrFlyMovementMode.h"
 
 #include "Lr/Lr.h"
+#include "MoveLibrary/MovementUtils.h"
 #include "Mover/FLrMoverInputCmd.h"
 #include "Mover/LrAllModes.h"
 #include "Mover/LrMoverComponent.h"
@@ -113,7 +114,7 @@ void ULrFlyMovementMode::SimulationTick_Implementation(const FSimulationTickPara
 		return;
 	}
 
-	TWeakObjectPtr<USceneComponent> UpdatedComp = Params.MovingComps.UpdatedComponent;
+	TWeakObjectPtr<USceneComponent> UpdatedComp = UMovementUtils::GetMovingComponentSet(Params.SimContext).UpdatedComponent;
 	if (!UpdatedComp.IsValid())
 	{
 		return;

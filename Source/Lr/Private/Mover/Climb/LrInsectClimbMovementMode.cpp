@@ -3,6 +3,7 @@
 #include "DrawDebugHelpers.h"
 #include "Engine/World.h"
 #include "GameFramework/Actor.h"
+#include "MoveLibrary/MovementUtils.h"
 #include "MoverComponent.h"
 #include "Lr/Lr.h"
 #include "Mover/FLrMoverInputCmd.h"
@@ -141,7 +142,7 @@ void ULrInsectClimbMovementMode::SimulationTick_Implementation(const FSimulation
 	const FMoverDefaultSyncState* StartingSyncState = Params.StartState.SyncState.SyncStateCollection.FindDataByType<FMoverDefaultSyncState>();
 	if (!StartingSyncState) return;
 
-	TWeakObjectPtr<USceneComponent> UpdatedComp = Params.MovingComps.UpdatedComponent;
+	TWeakObjectPtr<USceneComponent> UpdatedComp = UMovementUtils::GetMovingComponentSet(Params.SimContext).UpdatedComponent;
 	if (!UpdatedComp.Get()) return;
 
 	const float DeltaTime = Params.TimeStep.StepMs * 0.001f;

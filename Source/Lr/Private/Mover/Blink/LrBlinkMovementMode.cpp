@@ -5,6 +5,7 @@
 
 #include "Lr/Lr.h"
 #include "MoveLibrary/FloorQueryUtils.h"
+#include "MoveLibrary/MovementUtils.h"
 #include "Mover/LrMoverComponent.h"
 #include "Mover/LrAllModes.h"
 
@@ -69,7 +70,14 @@ void ULrBlinkMovementMode::SimulationTick_Implementation(const FSimulationTickPa
 
 	FHitResult Hit;
 
-	Params.MovingComps.UpdatedComponent->MoveComponent(
+	const FMovingComponentSet MovingComps = UMovementUtils::GetMovingComponentSet(Params.SimContext);
+	USceneComponent* UpdatedComp = MovingComps.UpdatedComponent.Get();
+	if (!UpdatedComp)
+	{
+		return;
+	}
+
+	UpdatedComp->MoveComponent(
 		Delta,
 		Rotation,
 		true,
@@ -85,13 +93,15 @@ void ULrBlinkMovementMode::SimulationTick_Implementation(const FSimulationTickPa
 	if (ElapsedTime >= BlinkDuration)
 	{
 		FFloorCheckResult FloorResult;
+		FFloorCheckSettings FloorSettings;
+		FloorSettings.FloorSweepDistance = 50.f;
+		FloorSettings.MaxWalkSlopeCosine = 0.f;
+		FloorSettings.bUseFlatBaseForFloorChecks = true;
 
 		UFloorQueryUtils::FindFloor(
-			Params.MovingComps,
-			50.f,
-			0.f,
-			true,
-			Params.MovingComps.UpdatedComponent->GetComponentLocation(), FloorResult);
+			MovingComps,
+			FloorSettings,
+			UpdatedComp->GetComponentLocation(), FloorResult);
 
 		if (FloorResult.bWalkableFloor)
 		{
@@ -104,7 +114,7 @@ void ULrBlinkMovementMode::SimulationTick_Implementation(const FSimulationTickPa
 	}
 
 	OutputSyncState.SetTransforms_WorldSpace(
-		Params.MovingComps.UpdatedComponent->GetComponentLocation(),
+		UpdatedComp->GetComponentLocation(),
 		Rotation.Rotator(),
 		Params.ProposedMove.LinearVelocity,
 		FVector::ZeroVector);

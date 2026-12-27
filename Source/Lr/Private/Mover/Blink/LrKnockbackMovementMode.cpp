@@ -5,6 +5,7 @@
 
 #include "Lr/Lr.h"
 #include "MoveLibrary/FloorQueryUtils.h"
+#include "MoveLibrary/MovementUtils.h"
 #include "Mover/LrAllModes.h"
 #include "Mover/LrMoverComponent.h"
 
@@ -44,7 +45,14 @@ void ULrKnockbackMovementMode::SimulationTick_Implementation(const FSimulationTi
 	const FVector DeltaMove = Params.ProposedMove.LinearVelocity * (Params.TimeStep.StepMs * 0.001f);
 	FHitResult Hit;
 
-	Params.MovingComps.UpdatedComponent->MoveComponent(
+	const FMovingComponentSet MovingComps = UMovementUtils::GetMovingComponentSet(Params.SimContext);
+	USceneComponent* UpdatedComp = MovingComps.UpdatedComponent.Get();
+	if (!UpdatedComp)
+	{
+		return;
+	}
+
+	UpdatedComp->MoveComponent(
 		DeltaMove,
 		Sync.GetOrientation_WorldSpace().Quaternion(),
 		true,
@@ -54,12 +62,15 @@ void ULrKnockbackMovementMode::SimulationTick_Implementation(const FSimulationTi
 	if (ElapsedTime >= Duration)
 	{
 		FFloorCheckResult FloorResult;
+		FFloorCheckSettings FloorSettings;
+		FloorSettings.FloorSweepDistance = 50.f;
+		FloorSettings.MaxWalkSlopeCosine = 0.f;
+		FloorSettings.bUseFlatBaseForFloorChecks = true;
+
 		UFloorQueryUtils::FindFloor(
-			Params.MovingComps,
-			50.f,
-			0.f,
-			true,
-			Params.MovingComps.UpdatedComponent->GetComponentLocation(), FloorResult);
+			MovingComps,
+			FloorSettings,
+			UpdatedComp->GetComponentLocation(), FloorResult);
 
 		if (FloorResult.bWalkableFloor)
 		{
@@ -72,7 +83,7 @@ void ULrKnockbackMovementMode::SimulationTick_Implementation(const FSimulationTi
 	}
 	
 	Sync.SetTransforms_WorldSpace(
-		Params.MovingComps.UpdatedComponent->GetComponentLocation(),
+		UpdatedComp->GetComponentLocation(),
 		Sync.GetOrientation_WorldSpace(),
 		Params.ProposedMove.LinearVelocity,
 		FVector::ZeroVector);

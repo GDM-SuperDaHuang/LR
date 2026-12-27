@@ -4,6 +4,7 @@
 #include "Mover/Air/LrAirMovementMode.h"
 
 #include "Engine/World.h"
+#include "MoveLibrary/MovementUtils.h"
 #include "Mover/FLrMoverInputCmd.h"
 #include "Mover/LrMoverComponent.h"
 #include "Mover/LrAllModes.h"
@@ -117,9 +118,16 @@ void ULrAirMovementMode::SimulationTick_Implementation(const FSimulationTickPara
 	// 获取起始朝向（空中模式通常不自动旋转，所以保持原有朝向）
 	FQuat CurrentRotation = StartingSyncState->GetOrientation_WorldSpace().Quaternion();
 
+	const FMovingComponentSet MovingComps = UMovementUtils::GetMovingComponentSet(Params.SimContext);
+	USceneComponent* UpdatedComp = MovingComps.UpdatedComponent.Get();
+	if (!UpdatedComp)
+	{
+		return;
+	}
+
 	// 尝试移动组件，使用提议线速度 * 时间步长
 	FHitResult Hit;
-	Params.MovingComps.UpdatedComponent->MoveComponent(Params.ProposedMove.LinearVelocity * DeltaTime, CurrentRotation, true, &Hit);
+	UpdatedComp->MoveComponent(Params.ProposedMove.LinearVelocity * DeltaTime, CurrentRotation, true, &Hit);
 
 	// 处理碰撞
 	if (Hit.IsValidBlockingHit())
@@ -145,14 +153,14 @@ void ULrAirMovementMode::SimulationTick_Implementation(const FSimulationTickPara
 			// 1.0f - Hit.Time 表示剩余的移动时间比例
 			FVector SlideDelta = FVector::VectorPlaneProject(Params.ProposedMove.LinearVelocity * DeltaTime, Hit.Normal) * (1.0f - Hit.Time);
 			// 执行滑动移动
-			Params.MovingComps.UpdatedComponent->MoveComponent(SlideDelta, CurrentRotation, true, nullptr);
+			UpdatedComp->MoveComponent(SlideDelta, CurrentRotation, true, nullptr);
 		}
 	}
 
 	// 最终更新输出状态：位置、旋转、速度（与提议速度一致，因为碰撞已经处理完毕）
 	OutputSyncState.SetTransforms_WorldSpace(
-		Params.MovingComps.UpdatedComponent->GetComponentLocation(),
-		Params.MovingComps.UpdatedComponent->GetComponentRotation(),
+		UpdatedComp->GetComponentLocation(),
+		UpdatedComp->GetComponentRotation(),
 		Params.ProposedMove.LinearVelocity,
 		FVector::ZeroVector);
 }

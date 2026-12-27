@@ -4,6 +4,7 @@
 #include "Mover/Empty/LrEmptyMovementMode.h"
 
 #include "MoveLibrary/FloorQueryUtils.h"
+#include "MoveLibrary/MovementUtils.h"
 #include "Mover/LrAllModes.h"
 
 void ULrEmptyMovementMode::Activate(const FMoverEventContext& Context, FName PrevModeName, const FMoverSimContext& SimContext, const FMoverTickStartData& StartState, FMoverSyncState* OutSyncState, FMoverAuxStateContext* OutAuxState)
@@ -23,12 +24,19 @@ void ULrEmptyMovementMode::SimulationTick_Implementation(const FSimulationTickPa
 {
 	Super::SimulationTick_Implementation(Params, OutputState);
 	FFloorCheckResult FloorResult;
+	const FMovingComponentSet MovingComps = UMovementUtils::GetMovingComponentSet(Params.SimContext);
+	if (!MovingComps.UpdatedComponent.IsValid())
+	{
+		return;
+	}
+	FFloorCheckSettings FloorSettings;
+	FloorSettings.FloorSweepDistance = 50.f;
+	FloorSettings.MaxWalkSlopeCosine = 0.f;
+	FloorSettings.bUseFlatBaseForFloorChecks = true;
 	UFloorQueryUtils::FindFloor(
-		Params.MovingComps,
-		50.f,
-		0.f,
-		true,
-		Params.MovingComps.UpdatedComponent->GetComponentLocation(), FloorResult);
+		MovingComps,
+		FloorSettings,
+		MovingComps.UpdatedComponent->GetComponentLocation(), FloorResult);
 
 	if (FloorResult.bWalkableFloor)
 	{

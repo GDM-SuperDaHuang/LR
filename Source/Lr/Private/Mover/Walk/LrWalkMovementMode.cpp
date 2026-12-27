@@ -146,7 +146,7 @@ void ULrWalkMovementMode::SimulationTick_Implementation(const FSimulationTickPar
 		return;
 	}
 
-	TWeakObjectPtr<USceneComponent> UpdatedComp = Params.MovingComps.UpdatedComponent;
+	TWeakObjectPtr<USceneComponent> UpdatedComp = UMovementUtils::GetMovingComponentSet(Params.SimContext).UpdatedComponent;
 	if (!UpdatedComp.Get())
 	{
 		return;
@@ -244,7 +244,7 @@ void ULrWalkMovementMode::SimulationTick_Implementation(const FSimulationTickPar
 	FFloorCheckResult Floor;
 	FFloorCheckSettings FloorSettings;
 	FloorSettings.FloorSweepDistance = 50.f;
-	UFloorQueryUtils::FindFloor(Params.MovingComps, FloorSettings, UpdatedComp->GetComponentLocation(), Floor);
+	UFloorQueryUtils::FindFloor(UMovementUtils::GetMovingComponentSet(Params.SimContext), FloorSettings, UpdatedComp->GetComponentLocation(), Floor);
 
 	//--------------------------------------------------
 	// Snap To Floor

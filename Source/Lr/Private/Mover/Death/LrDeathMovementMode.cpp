@@ -3,6 +3,7 @@
 
 #include "Mover/Death/LrDeathMovementMode.h"
 
+#include "MoveLibrary/MovementUtils.h"
 #include "Mover/LrMoverComponent.h"
 
 void ULrDeathMovementMode::Activate(const FMoverEventContext& Context, FName PrevModeName, const FMoverSimContext& SimContext, const FMoverTickStartData& StartState, FMoverSyncState* OutSyncState, FMoverAuxStateContext* OutAuxState)
@@ -24,7 +25,7 @@ void ULrDeathMovementMode::GenerateMove_Implementation(const FMoverSimContext& S
 void ULrDeathMovementMode::SimulationTick_Implementation(const FSimulationTickParams& Params, FMoverTickEndData& OutputState)
 {
 	FMoverDefaultSyncState& Sync = OutputState.SyncState.SyncStateCollection.FindOrAddMutableDataByType<FMoverDefaultSyncState>();
-	const FVector CurrentLocation = Params.MovingComps.UpdatedComponent->GetComponentLocation();
+	const FVector CurrentLocation = UMovementUtils::GetMovingComponentSet(Params.SimContext).UpdatedComponent->GetComponentLocation();
 	const FQuat CurrentRotation = Sync.GetOrientation_WorldSpace().Quaternion();
 	// ❗保持静止
 	OutputState.SyncState.SyncStateCollection.FindOrAddMutableDataByType<FMoverDefaultSyncState>().SetTransforms_WorldSpace(
